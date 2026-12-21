@@ -2,7 +2,9 @@
 
 Centralized AI coding assistant configs. Write once, sync everywhere.
 
-Uses [rulesync](https://github.com/dyoshikawa/rulesync) to generate tool-specific configs for Cursor, Claude Code, GitHub Copilot, OpenCode, and more from a single source of truth.
+Uses [rulesync](https://github.com/dyoshikawa/rulesync) to generate global configs for Claude Code and Codex from a single source of truth.
+
+**Edit `.rulesync/`, never the generated `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`.** The next `make sync` overwrites hand edits.
 
 ## Setup
 
@@ -31,7 +33,8 @@ Other commands:
 ```bash
 make dry-run          # Preview what will be generated
 make check            # Verify generated files haven't drifted
-make update-vendored  # Pull the latest version of upstream-authored skills
+make update-sources   # Bump skills pulled from upstream repos (rulesync.jsonc "sources")
+make update-vendored  # Pull the latest version of vendored skills
 ```
 
 ## Vendored Skills
@@ -42,7 +45,6 @@ listed in `vendored-skills.txt` (skill name plus the raw URL of its `SKILL.md`):
 | Skill | Upstream |
 |-------|----------|
 | `humanizer` | [blader/humanizer](https://github.com/blader/humanizer) (MIT) |
-| `bro` | [dmmulroy/skills](https://github.com/dmmulroy/skills/tree/main/bro) (MIT) |
 
 Because the copies are committed, a fresh machine gets them from `make setup` alone
 — no extra install step. To pick up upstream changes, run `make update-vendored`
@@ -55,10 +57,9 @@ All configs live in `.rulesync/`:
 | Path | Purpose |
 |------|---------|
 | `rules/` | Coding guidelines — style, TypeScript, architecture |
-| `commands/` | Slash commands (`/commit`, `/create-pr`) |
+| `commands/` | Slash commands (none yet) |
 | `subagents/` | Specialized agents (planner) |
-| `skills/` | Reusable skill sets (find-skills, frontend-design) |
-| `.aiignore` | Files to hide from AI tools |
+| `skills/` | Reusable skill sets |
 
 ## Adding Configs
 
@@ -76,7 +77,7 @@ Your instructions here.
 ```
 
 - `targets: ["*"]` sends to all AI tools
-- `targets: ["cursor", "claudecode"]` sends to specific tools only
+- `targets: ["claudecode"]` sends to specific tools only
 - `globs` controls which files the rule applies to
 
 Then run `make sync`.
@@ -86,17 +87,16 @@ Then run `make sync`.
 ```
 ai-dotfiles/
 ├── .rulesync/           # Source of truth (edit these)
-│   ├── rules/           # code-style.md (style, TS, architecture)
-│   ├── commands/        # commit, create-pr
+│   ├── rules/           # code-style.md (style, TS, architecture, git, work vault)
 │   ├── subagents/       # planner
-│   ├── skills/          # find-skills, frontend-design, humanizer
-│   └── .aiignore
+│   └── skills/          # one folder per skill
 ├── scripts/
 │   └── update-vendored.sh  # Refreshes vendored skills from upstream
 ├── vendored-skills.txt   # Manifest of upstream-authored skills
-├── rulesync.jsonc        # Rulesync config (targets, features)
+├── rulesync.jsonc        # Rulesync config (targets, features, sources)
+├── rulesync.lock         # Pinned commits for upstream skill sources
 ├── setup.sh              # One-time setup (symlink + first sync)
-├── Makefile              # sync, check, dry-run, setup, update-vendored
+├── Makefile              # sync, check, dry-run, setup, update-sources, update-vendored
 └── README.md
 ```
 
