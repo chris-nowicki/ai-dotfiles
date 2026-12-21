@@ -1,8 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/dyoshikawa/rulesync/refs/heads/main/config-schema.json",
-  "targets": ["cursor", "claudecode", "codexcli"],
-  "features": ["rules", "ignore", "commands", "subagents", "skills"],
+  "targets": ["claudecode", "codexcli"],
+  "features": ["rules", "commands", "subagents", "skills"],
   "delete": true,
+  "preserveUnownedSkills": ["recall", "synced"],
   "sources": [
     {
       "source": "herdrdev/herdr",

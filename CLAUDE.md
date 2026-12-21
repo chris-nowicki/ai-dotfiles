@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-AI Dotfiles — a centralized configuration management system for AI coding assistants. It uses [rulesync](https://github.com/dyoshikawa/rulesync) to maintain a single source of truth in `.rulesync/` and generate tool-specific configs for Cursor, Claude Code, OpenCode, and others.
+AI Dotfiles — a centralized configuration management system for AI coding assistants. It uses [rulesync](https://github.com/dyoshikawa/rulesync) to maintain a single source of truth in `.rulesync/` and generate global configs for Claude Code and Codex.
+
+**Edit `.rulesync/`, never the generated `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`** — the next `make sync` overwrites hand edits.
 
 This is a configuration-only repository (no package.json, no build system, no tests).
 
@@ -36,18 +38,17 @@ make check
 
 1. `.rulesync/` is the source of truth for all AI tool configurations
 2. `setup.sh` symlinks `.rulesync/` to `~/.rulesync` for global access and runs initial sync
-3. Running `make sync` (or `rulesync generate -g`) generates tool-specific config files (`.cursor/`, `CLAUDE.md`, `AGENTS.md`, etc.)
-4. `rulesync.jsonc` controls which AI tools (`targets`: `["*"]` for all) and config types (`features`) are generated
+3. Running `make sync` (or `rulesync generate -g`) generates `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and skills in `~/.claude/skills/` and `~/.agents/skills/`
+4. `rulesync.jsonc` controls which AI tools (`targets`) and config types (`features`) are generated
 
 ### .rulesync/ Directory
 
 | Path | Purpose |
 |------|---------|
-| `rules/` | Coding guidelines (`code-style.md` — covers style, TypeScript, and architecture). Frontmatter `root: true` means it applies globally. |
-| `commands/` | Custom slash commands (e.g., `/commit`, `/create-pr`). Each `.md` file becomes a command. |
+| `rules/` | Global instructions (`code-style.md` — style, TypeScript, architecture, git, and the work vault). Frontmatter `root: true` means it applies globally. |
+| `commands/` | Custom slash commands (none yet). Each `.md` file becomes a command. |
 | `subagents/` | Specialized AI agent definitions (e.g., `planner.md` — read-only analysis agent). |
 | `skills/` | Reusable instruction sets. Each skill is a directory containing a `SKILL.md`. Some are vendored from upstream repos — see below. |
-| `.aiignore` | Patterns for files AI tools should ignore (like `.gitignore` for AI). |
 
 ### Declarative Skill Sources
 
@@ -59,7 +60,8 @@ rewrites the lockfile. A local skill in `.rulesync/skills/<name>/` with the same
 wins over a curated one. Add a new source with
 `rulesync add owner/repo --skills <name>`.
 
-Currently sourced: `herdr` (from [herdrdev/herdr](https://github.com/herdrdev/herdr)).
+Currently sourced: `herdr` (from [herdrdev/herdr](https://github.com/herdrdev/herdr)) and `bro`
+(from [dmmulroy/skills](https://github.com/dmmulroy/skills), MIT).
 
 ### Vendored Skills
 
@@ -69,16 +71,14 @@ overwrites the local copy, so never hand-edit a vendored `SKILL.md` — put loca
 changes in a separate skill or rule instead. The copies are committed, so `make setup`
 on a new machine installs them without network access to the upstream repos.
 
-Currently vendored: `humanizer` (from [blader/humanizer](https://github.com/blader/humanizer), MIT)
-and `bro` (from [dmmulroy/skills](https://github.com/dmmulroy/skills), MIT).
+Currently vendored: `humanizer` (from [blader/humanizer](https://github.com/blader/humanizer), MIT).
 
 ### Configuration Files
 
-- **`rulesync.jsonc`** — Main config. `targets: ["*"]` sends to all AI tools; `features` array controls what types of configs are generated; `delete: true` cleans up stale generated files.
-- **`Makefile`** — Shortcuts for `sync`, `check`, `dry-run`, and `setup`.
-- **Frontmatter in `.md` files** — Each config file has YAML frontmatter with a `targets` field. Use `["*"]` for all tools or specify specific targets like `["cursor", "claudecode"]`.
+- **`rulesync.jsonc`** — Main config. `targets` is `claudecode` and `codexcli`; `features` controls what types of configs are generated; `delete: true` cleans up stale generated files. `preserveUnownedSkills` lists skills in `~/.claude/skills/` that rulesync must not delete because something else installed them (`recall` from the vault setup, `synced` from claude.ai).
+- **`Makefile`** — Shortcuts for `sync`, `check`, `dry-run`, `setup`, `update-sources`, and `update-vendored`.
+- **Frontmatter in `.md` files** — Each config file has YAML frontmatter with a `targets` field. Use `["*"]` for all tools or specify specific targets like `["claudecode"]`.
 
 ### External Dependencies
 
 - `rulesync` (npm package) — config generation engine
-- `gh` (GitHub CLI) — used by `/create-pr` command

@@ -43,25 +43,31 @@ globs: ["**/*"]
 
 # Work Vault
 
-My work vault lives at `~/vaults/work` (git repo) — plain markdown, edited
-in VS Code. It is the home for work notes, knowledge, daily logs, people
-notes, and Claude Code reports. Use standard markdown links, not
-`[[wikilinks]]`.
+My work vault is `~/Vaults/work`: plain markdown in git, opened in
+Obsidian. Its `AGENTS.md` has the full rules and wins on anything
+vault-specific. From any repo:
 
-Rules that apply from ANY repo:
-
-- **Reports**: when I ask you to write a report or summary, save it to
-  `~/vaults/work/reports/YYYY-MM-DD-<topic>.md` (today's date, short
-  kebab topic — hyphen between date and topic, no spaces in the
-  filename). Then append one line to today's daily note at
-  `~/vaults/work/daily/YYYY-MM-DD.md`:
-  `- 🤖 [<topic>](../reports/YYYY-MM-DD-<topic>.md) — <one-line takeaway>`
-  Create the daily note from the template if it doesn't exist yet.
-- **Action items**: if a report or task surfaces todos, add them as
-  `- [ ]` lines under the `## To file` section of today's daily note.
-  Never track todos in the vault itself — Linear is the only source of
-  truth for tracked work.
-- **Git**: after writing to the vault, commit with message
-  `vault: <what you did>` and push. Don't batch unrelated changes.
-- The vault has its own CLAUDE.md with full structure and rules; consult
-  it if you're working inside the vault.
+- **Reports**: when I ask for a report or summary, write it to
+  `~/Vaults/work/reports/YYYY-MM-DD-<topic>.md` (today's date, kebab-case
+  topic, no frontmatter). If it belongs to a project in
+  `~/Vaults/work/projects/`, put `Project: [[<Project Name>]]` on the line
+  after the title. Then log, commit, and push it in one step:
+  ```
+  node ~/Vaults/work/.claude/scripts/commit-report.ts \
+    'reports/YYYY-MM-DD-<topic>.md' \
+    '- Report: [[YYYY-MM-DD-<topic>]] — <one-line takeaway>' \
+    ['- [ ] <follow-up>' ...]
+  ```
+  Run it exactly in this form: one command, no `cd`, no env vars, no
+  `&&`/`;`/pipes, every argument single-quoted. It adds the report to
+  today's daily note and its project note, puts follow-ups in the
+  report's `## Next`, commits, and pushes `main`. Relay its one-line
+  result. Don't edit those notes or run git in the vault yourself.
+- **Follow-ups**: before the session ends, offer to file the report's
+  real follow-ups in Linear (team DOC, assigned to me, no project unless
+  one fits; search for duplicates first). File only what I approve.
+- **Runbooks**: when a session finds how to do something on a vault
+  project (a repo, command, or gotcha), offer to add it to that project
+  note's `## How to`, and commit it only with my approval.
+- Never edit `commit-report.ts` without showing me the diff and getting
+  my approval.
