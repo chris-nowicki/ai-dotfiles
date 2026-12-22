@@ -1,7 +1,7 @@
 ---
 root: true
 targets: ["*"]
-description: "Global development guidelines: code style, TypeScript, architecture, git, and the work vault"
+description: "Global development guidelines: code style, TypeScript, architecture, git, and AI config"
 globs: ["**/*"]
 ---
 
@@ -55,34 +55,7 @@ global skill:
 - A skill installed into `~/.claude/skills/` by anything else gets deleted by
   `make sync` unless its name is in `preserveUnownedSkills` in `rulesync.jsonc`.
 - Keep work-sensitive details (internal repo names, people, URLs) out of it.
-
-# Work Vault
-
-My work vault is `~/Vaults/work`: plain markdown in git, opened in
-Obsidian. Its `AGENTS.md` has the full rules and wins on anything
-vault-specific. From any repo:
-
-- **Reports**: when I ask for a report or summary, write it to
-  `~/Vaults/work/reports/YYYY-MM-DD-<topic>.md` (today's date, kebab-case
-  topic, no frontmatter). If it belongs to a project in
-  `~/Vaults/work/projects/`, put `Project: [[<Project Name>]]` on the line
-  after the title. Then log, commit, and push it in one step:
-  ```
-  node ~/Vaults/work/.claude/scripts/commit-report.ts \
-    'reports/YYYY-MM-DD-<topic>.md' \
-    '- Report: [[YYYY-MM-DD-<topic>]] — <one-line takeaway>' \
-    ['- [ ] <follow-up>' ...]
-  ```
-  Run it exactly in this form: one command, no `cd`, no env vars, no
-  `&&`/`;`/pipes, every argument single-quoted. It adds the report to
-  today's daily note and its project note, puts follow-ups in the
-  report's `## Next`, commits, and pushes `main`. Relay its one-line
-  result. Don't edit those notes or run git in the vault yourself.
-- **Follow-ups**: before the session ends, offer to file the report's
-  real follow-ups in Linear (team DOC, assigned to me, no project unless
-  one fits; search for duplicates first). File only what I approve.
-- **Runbooks**: when a session finds how to do something on a vault
-  project (a repo, command, or gotcha), offer to add it to that project
-  note's `## How to`, and commit it only with my approval.
-- Never edit `commit-report.ts` without showing me the diff and getting
-  my approval.
+  Work-only rules, skills, and MCP servers go in the private layer,
+  `~/Vaults/work/.rulesync/` (work Mac only). `make sync` combines both.
+- On the work Mac, user-level MCP servers come from that layer's `mcp.jsonc`.
+  One added with `claude mcp add --scope user` is removed by the next sync.

@@ -13,7 +13,7 @@ This is a configuration-only repository (no package.json, no build system, no te
 ## Key Commands
 
 ```bash
-# Initial setup — symlinks ~/.rulesync and runs first sync
+# Initial setup, safe to re-run — symlinks ~/.rulesync, clones the work vault (work Mac), syncs
 make setup
 
 # After editing any files in .rulesync/, regenerate global configs
@@ -38,14 +38,29 @@ make check
 
 1. `.rulesync/` is the source of truth for all AI tool configurations
 2. `setup.sh` symlinks `.rulesync/` to `~/.rulesync` for global access and runs initial sync
-3. Running `make sync` (or `rulesync generate -g`) generates `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and skills in `~/.claude/skills/` and `~/.agents/skills/`
+3. Running `make sync` generates `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and skills in `~/.claude/skills/` and `~/.agents/skills/`
 4. `rulesync.jsonc` controls which AI tools (`targets`) and config types (`features`) are generated
+
+### Private Work Layer
+
+This repo is public. Work-only rules, skills, and MCP servers live in
+`~/Vaults/work/.rulesync/`, inside a private repo that exists only on the work Mac.
+The `Makefile` passes both folders to rulesync with `--input-roots`. When the work
+layer is present it also overrides `rulesync.jsonc` to generate for `claudecode` only
+and to include `mcp`, which replaces Claude's whole user-level MCP list.
+
+- Always use the `make` targets. A bare `rulesync generate -g` leaves out the work layer
+  and deletes its skills.
+- `--output-roots` is ignored in global mode, so it can't be used for a test run. Test
+  with a throwaway home folder: `HOME=/tmp/test-home make -o install sync`.
+- In skill frontmatter, Claude-only fields such as `argument-hint` go under a
+  `claudecode:` key, or rulesync drops them.
 
 ### .rulesync/ Directory
 
 | Path | Purpose |
 |------|---------|
-| `rules/` | Global instructions (`code-style.md` — style, TypeScript, architecture, git, and the work vault). Frontmatter `root: true` means it applies globally. |
+| `rules/` | Global instructions (`code-style.md` — style, TypeScript, architecture, git, and AI config). Frontmatter `root: true` means it applies globally. |
 | `commands/` | Custom slash commands (none yet). Each `.md` file becomes a command. |
 | `subagents/` | Specialized AI agent definitions (e.g., `planner.md` — read-only analysis agent). |
 | `skills/` | Reusable instruction sets. Each skill is a directory containing a `SKILL.md`. Some are vendored from upstream repos — see below. |
@@ -75,7 +90,7 @@ Currently vendored: `humanizer` (from [blader/humanizer](https://github.com/blad
 
 ### Configuration Files
 
-- **`rulesync.jsonc`** — Main config. `targets` is `claudecode` and `codexcli`; `features` controls what types of configs are generated; `delete: true` cleans up stale generated files. `preserveUnownedSkills` lists skills in `~/.claude/skills/` that rulesync must not delete because something else installed them (`recall` from the vault setup, `synced` from claude.ai).
+- **`rulesync.jsonc`** — Main config. `targets` is `claudecode` and `codexcli`; `features` controls what types of configs are generated; `delete: true` cleans up stale generated files. `preserveUnownedSkills` lists skills in `~/.claude/skills/` that rulesync must not delete because something else installed them (`synced` from claude.ai).
 - **`Makefile`** — Shortcuts for `sync`, `check`, `dry-run`, `setup`, `update-sources`, and `update-vendored`.
 - **Frontmatter in `.md` files** — Each config file has YAML frontmatter with a `targets` field. Use `["*"]` for all tools or specify specific targets like `["claudecode"]`.
 

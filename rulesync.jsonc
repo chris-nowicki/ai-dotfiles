@@ -3,7 +3,7 @@
   "targets": ["claudecode", "codexcli"],
   "features": ["rules", "commands", "subagents", "skills"],
   "delete": true,
-  "preserveUnownedSkills": ["recall", "synced"],
+  "preserveUnownedSkills": ["synced"],
   "sources": [
     {
       "source": "herdrdev/herdr",
