@@ -13,7 +13,7 @@ installs rulesync and Claude Code and records whether this is the work or person
 Mac. Then add your SSH key to GitHub and run:
 
 ```bash
-git clone git@github.com:chris-nowicki/AI-Tools.git ~/AI-Tools && make -C ~/AI-Tools setup
+git clone git@github.com:chris-nowicki/ai-dotfiles.git ~/AI-Tools && make -C ~/AI-Tools setup
 ```
 
 `make setup` symlinks `~/.rulesync` to this repo and runs the first sync. On the work
