@@ -13,7 +13,7 @@ This is a configuration-only repository (no package.json, no build system, no te
 ## Key Commands
 
 ```bash
-# Initial setup, safe to re-run — symlinks ~/.rulesync, clones the work vault (work Mac), syncs
+# Initial setup, safe to re-run — symlinks ~/.rulesync and syncs
 make setup
 
 # After editing any files in .rulesync/, regenerate global configs
@@ -41,16 +41,11 @@ make check
 3. Running `make sync` generates `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and skills in `~/.claude/skills/` and `~/.agents/skills/`
 4. `rulesync.jsonc` controls which AI tools (`targets`) and config types (`features`) are generated
 
-### Private Work Layer
+### Notes
 
-This repo is public. Work-only rules, skills, and MCP servers live in
-`~/Vaults/work/.rulesync/`, inside a private repo that exists only on the work Mac.
-The `Makefile` passes both folders to rulesync with `--input-roots`. When the work
-layer is present it also overrides `rulesync.jsonc` to generate for `claudecode` only
-and to include `mcp`, which replaces Claude's whole user-level MCP list.
+This repo is public, so keep work-sensitive details out of it.
 
-- Always use the `make` targets. A bare `rulesync generate -g` leaves out the work layer
-  and deletes its skills.
+- Use the `make` targets rather than a bare `rulesync generate`.
 - `--output-roots` is ignored in global mode, so it can't be used for a test run. Test
   with a throwaway home folder: `HOME=/tmp/test-home make -o install sync`.
 - In skill frontmatter, Claude-only fields such as `argument-hint` go under a

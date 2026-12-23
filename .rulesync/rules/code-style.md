@@ -55,7 +55,4 @@ global skill:
 - A skill installed into `~/.claude/skills/` by anything else gets deleted by
   `make sync` unless its name is in `preserveUnownedSkills` in `rulesync.jsonc`.
 - Keep work-sensitive details (internal repo names, people, URLs) out of it.
-  Work-only rules, skills, and MCP servers go in the private layer,
-  `~/Vaults/work/.rulesync/` (work Mac only). `make sync` combines both.
-- On the work Mac, user-level MCP servers come from that layer's `mcp.jsonc`.
-  One added with `claude mcp add --scope user` is removed by the next sync.
+  This repo is public.
