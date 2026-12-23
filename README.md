@@ -9,34 +9,16 @@ Uses [rulesync](https://github.com/dyoshikawa/rulesync) to generate global confi
 ## Setup
 
 On a new Mac, run [dotfiles](https://github.com/chris-nowicki/dotfiles) first. It
-installs rulesync and Claude Code and records whether this is the work or personal
-Mac. Then add your SSH key to GitHub and run:
+installs rulesync and Claude Code. Then add your SSH key to GitHub and run:
 
 ```bash
 git clone git@github.com:chris-nowicki/ai-dotfiles.git ~/AI-Tools && make -C ~/AI-Tools setup
 ```
 
-`make setup` symlinks `~/.rulesync` to this repo and runs the first sync. On the work
-Mac it also clones the private work vault to `~/Vaults/work` if it's missing. It's safe
+`make setup` symlinks `~/.rulesync` to this repo and runs the first sync. It's safe
 to re-run. MCP servers still need a one-time sign-in: run `/mcp` in Claude Code.
 
-## Two Layers
-
-| Layer | Where | What goes in it |
-|-------|-------|-----------------|
-| Public base | `.rulesync/` in this repo | Anything useful on every Mac |
-| Private work layer | `~/Vaults/work/.rulesync/` (private repo) | Work-only rules, skills, and MCP servers |
-
-`make sync` combines them. Rule files are joined, skills are merged (the work layer wins
-if names match), and a missing work layer is skipped.
-
-- **Work Mac:** generates for Claude Code only. User-level MCP servers come from the work
-  layer's `mcp.jsonc`, so one added with `claude mcp add --scope user` is removed by the
-  next sync.
-- **Personal Mac:** generates for Claude Code and Codex, and never touches MCP servers.
-
-Use the `make` commands rather than running `rulesync generate` directly, which would
-leave out the work layer and delete its skills.
+It generates for Claude Code and Codex, and never touches MCP servers.
 
 ## Usage
 
@@ -113,7 +95,7 @@ ai-dotfiles/
 ├── vendored-skills.txt   # Manifest of upstream-authored skills
 ├── rulesync.jsonc        # Rulesync config (targets, features, sources)
 ├── rulesync.lock         # Pinned commits for upstream skill sources
-├── setup.sh              # Setup, safe to re-run (symlink, work vault, first sync)
+├── setup.sh              # Setup, safe to re-run (symlink, first sync)
 ├── Makefile              # sync, check, dry-run, setup, update-sources, update-vendored
 └── README.md
 ```
